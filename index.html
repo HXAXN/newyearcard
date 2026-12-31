@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2027 고양이 연하장</title>
+<meta name="claude:search" content="펼쳐 보는 2027 새해 연하장. 파스텔 민트 배경 위에 놓인 고양이 카드를 누르면 표지가 3D로 넘어가며 내지가 보이고, 고양이들이 팝업으로 일어나 폭죽과 노래에 맞춰 춤추고, 한 번 더 누르면 덮여 뒷표지가 나온다. Interactive New Year greeting card, folding e-card.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="2027 고양이 연하장">
+<meta property="og:description" content="카드를 눌러 펼쳐 보세요">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color-scheme:light;color:#4a2c14;font:17px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:#c6eed6 radial-gradient(circle at 35% 20%,#e2f8ea,#c6eed6 55%,#abdfc1) fixed;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#stage{position:relative;perspective:2200px;perspective-origin:50% 42%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#shadow,#card{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2)}
+#shadow{opacity:.45}
+#shadow::before{content:"";position:absolute;inset:26px;background:#2c6147;box-shadow:0 0 34px 24px #2c6147}
+#card,.leaf{transform-style:preserve-3d;will-change:transform}
+.leaf{position:absolute;inset:0;transform-origin:0 50%}
+.face{position:absolute;inset:0;background:#fff;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(.6px)}
+.face.rev{transform:rotateY(180deg) translateZ(.6px)}
+.face img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.face::after{content:"";position:absolute;inset:0}
+/* 접힌 선: 안쪽은 골, 바깥쪽은 눌린 자국 */
+.in-l::after{background:linear-gradient(270deg,#0000002e,#00000014 5%,#00000008 12%,#0000 22%)}
+.in-r::after{background:linear-gradient(90deg,#00000026,#0000000f 5%,#00000005 12%,#0000 20%)}
+.out-f::after{background:linear-gradient(90deg,#0000001f,#ffffff1f 1.2%,#0000 4%)}
+.out-b::after{background:linear-gradient(270deg,#0000001f,#ffffff1f 1.2%,#0000 4%)}
+.shade{position:absolute;inset:0;background:#1c0f04;opacity:0}
+#s3{background:linear-gradient(90deg,#1c0f04,#1c0f0466)}
+.dim,#night{background:#1d2a42;opacity:0}
+#night{position:fixed;inset:0}
+#stage,footer{z-index:1}
+/* 팝업: 접힌 선을 가운데 두고 카드 바닥에서 일어선다 */
+#pop{position:absolute;left:-100%;top:0;width:200%;height:100%;transform-style:preserve-3d;visibility:hidden;pointer-events:none}
+#pop img{position:absolute;height:auto;transform-origin:50% 100%;will-change:transform}
+#cats{width:76%;left:12%;bottom:4%}
+.small #cats{width:98%;left:1%}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+footer{position:relative;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center;padding:8px 16px max(18px,env(safe-area-inset-bottom))}
+#hint{transition:color .4s;flex-basis:100%;margin:0;text-align:center;min-height:1.4em}
+button{font:inherit;font-size:18px;min-height:48px;padding:8px 24px;border:0;border-radius:24px;cursor:pointer;background:#754c29;color:#fff8e6}
+#prev,#sound{background:#fffdf7;color:#4a2c14;box-shadow:0 0 0 1.5px #754c2959}
+#sound{position:fixed;z-index:2;top:12px;right:12px;font-size:16px;min-height:44px;padding:6px 16px}
+.show #hint{color:#fff8e6}
+#prev[hidden]{display:none}
+button:focus-visible{outline:3px solid #2b3a52;outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="night"></div>
+<main id="stage">
+  <div id="shadow"></div>
+  <div id="card">
+    <div class="leaf" id="right">
+      <div class="face in-r"><img src="inside-right.webp" alt="고양이 셋의 올해의 다짐. 멍멍: 명령에 잘 따르는 인간을 패지 않겠다. 딸기: 가족들을 발판 삼아 쩜푸 하지 않겠습니다. 행복: 간식 많이 주세요."><div class="shade" id="s3"></div><div class="shade dim"></div></div>
+      <div class="face rev out-b"><img src="back.webp" alt="뒷표지. 보름달 아래 고양이 세 마리와 HAPPY NEW YEAR 2027"><div class="shade" id="s4"></div></div>
+    </div>
+    <div class="leaf" id="cover">
+      <div class="face out-f"><img src="front.webp" alt="앞표지. 2027 즐거운 겨울방학, 고양이 세 마리"><div class="shade" id="s1"></div></div>
+      <div class="face rev in-l"><img src="inside-left.webp" alt="2027 올해의 다짐. 딸기, 멍멍, 행복의 사진"><div class="shade" id="s2"></div><div class="shade dim"></div></div>
+    </div>
+    <div id="pop">
+      <img id="cats" src="cats-dance.webp" alt="나란히 서서 몸을 흔들며 춤추는 고양이 세 마리">
+    </div>
+  </div>
+  <canvas class="sky" id="slow"></canvas>
+  <canvas class="sky" id="sky" role="img" aria-label="HAPPY NEW YEAR 글자와 함께 터지는 폭죽"></canvas>
+</main>
+<button id="sound" aria-pressed="false">소리 끄기</button>
+<footer>
+  <p id="hint" aria-live="polite">카드를 눌러 펼쳐 보세요</p>
+  <button id="prev" hidden>이전</button>
+  <button id="next">카드 펼치기</button>
+</footer>
+<script>
+{
+const $=i=>document.getElementById(i), stage=$('stage'), still=matchMedia('(prefers-reduced-motion:reduce)');
+const LIFT=6;                       // 펼쳤을 때 양쪽이 떠 있는 각도
+let goal=0, step=0, t=0, side=0, z=0, zs=1; // step 0 앞표지, 1 펼침, 2 뒷표지 / side 확대한 면(-1 왼쪽, 1 오른쪽)
+let size={}, raf=0;
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, mix=(a,b,k)=>a+(b-a)*k;
+
+function measure(){
+  const vw=stage.clientWidth, vh=stage.clientHeight, r=1260/1787;
+  const full=Math.min(vw*.94,vh*.95*r);
+  size={full, closed:Math.min(vw*.76,vh*.84*r), open:Math.min(vw*.465,vh*.88*r)};
+  size.small=size.open<full*.8;
+  stage.style.setProperty('--w',full+'px'); stage.style.setProperty('--h',full/r+'px');
+  document.body.classList.toggle('small',size.small);
+  if(!size.small) side=z=0;
+  draw(); if(!show) pose(0,0); label();
+}
+function draw(){
+  // 0 앞표지, 1 펼침, 2 오른쪽 장이 왼쪽으로 덮여 뒷표지, 2~3 덮인 채 뒤집혀 다시 앞표지
+  const u=t%3, o=ease(clamp(u)), c=ease(clamp(u-1)), f=u>2?ease(u-2):0, flat=o*(1-c), P=Math.PI;
+  const lift=LIFT*(1-z), a=(180-lift*(1-c))*o, b=lift*o*(1-c)+180*c, ra=a*P/180, rb=b*P/180, W=size.full;
+  const s=mix(mix(size.closed,size.open,flat),size.full,z)/W*(1-.13*Math.max(Math.sin(ra),Math.sin(rb))*(1-z));
+  const tilt=mix(8,12,flat)*(1-z), roll=-3.5*(1-flat), spine=W*(o+c)/2, x=-zs*z*W*s/2;
+  const base=`rotateX(${tilt}deg) rotateZ(${roll}deg)`;
+  $('card').style.transform=`translateX(${x}px) ${base} scale(${s}) rotateY(${180*f}deg) translateX(${spine}px)`;
+  $('cover').style.transform=`translateZ(2px) rotateY(${-a}deg)`;
+  $('right').style.transform=`translateZ(${4*c}px) rotateY(${-b}deg)`;
+  $('s1').style.opacity=.45*Math.max(0,Math.sin(ra));
+  $('s2').style.opacity=Math.max(.5*(1-clamp((a-90)/75)),.5*c);
+  $('s3').style.opacity=Math.max(.6*(1-clamp(a/130)),.45*Math.sin(Math.min(P/2,c*P/2)));
+  $('s4').style.opacity=Math.max(.45*Math.max(0,Math.sin(rb))*(c>0),.4*Math.sin(f*P));
+  // 바닥 그림자는 두 장이 차지하는 폭을 따라간다
+  const l=Math.min(0,Math.cos(ra),Math.cos(rb)), g=Math.max(0,Math.cos(ra),Math.cos(rb));
+  const wide=(g-l)*Math.max(.06,Math.abs(Math.cos(f*P))), mid=(spine-W/2+(g+l)/2*W)*s;
+  $('shadow').style.transform=`translate(${x+mid+6}px,${14+Math.sin(f*P)*26}px) ${base} scale(${s*wide*.985},${s*.985})`;
+}
+
+/* 팝업 쇼: 펼쳐지면 고양이들이 일어나 춤추고, 폭죽이 노래 박자에 맞춰 터진다 */
+const SHOW=5900, GOLD='255,190,84', HOT='255,250,235', HUES=[GOLD,'255,84,66','255,236,200','110,225,130','90,150,255','190,110,255','255,132,36'];
+const sky=$('sky'), slow=$('slow'), cx=sky.getContext('2d'), sx=slow.getContext('2d'); // sky 짧은 꼬리, slow 길게 남는 잔상
+let show=null, sparks=[], rockets=[], glyphs=[], later=[], clock=0, pace=.016, geo={}, showRaf=0, last=0, fadeA=0, fadeB=0;
+const rnd=(a=1,b=0)=>b+(a-b)*Math.random(), hue=()=>HUES[Math.random()*HUES.length|0];
+function pose(p,d){
+  const W=size.full, on=p>.001;
+  $('pop').style.visibility=on?'visible':'hidden';
+  $('cats').style.transform=`translateZ(${W*.2}px) rotateX(${-90*(1-p)}deg)`;
+  document.querySelectorAll('.dim').forEach(e=>e.style.opacity=.86*d); $('night').style.opacity=.92*d;
+}
+// 불꽃 하나: 공기 저항(drag)으로 느려지고 중력(g)에 끌려 떨어지며 식는다
+function spark(X,Y,vx,vy,o){ sparks.push(Object.assign({x:X,y:Y,vx,vy,age:0,life:1.3,c:GOLD,g:80,drag:2.1,w:1.5},o)); }
+function flash(X,Y,R,c,life=.3,pow=.7){ sparks.push({flash:pow,x:X,y:Y,r:R,c,age:0,life}); }
+// 공 모양으로 고르게 퍼지는 방향
+function ball(n,fn){ for(let i=0;i<n;i++){ const q=rnd(6.283), d=rnd(1,-1), m=Math.sqrt(1-d*d); fn(Math.cos(q)*m,Math.sin(q)*m,i); } }
+// 폭죽 10종. V는 퍼지는 속도, n은 불꽃 수
+const KINDS={
+  국화(X,Y,V,n){ const c=hue(); ball(n,(a,b)=>spark(X,Y,a*V,b*V,{c,life:rnd(1.6,1.1)})); return c; },
+  다색국화(X,Y,V,n){ const a1=hue(), b1=HUES[(HUES.indexOf(a1)+3)%HUES.length]; ball(n,(a,b,i)=>{ const k=i%5<2?.5:1; spark(X,Y,a*V*k,b*V*k,{c:k<1?b1:a1,life:rnd(1.7,1.1),tw:i%4==0}); }); return a1; },
+  버드나무(X,Y,V,n){ ball(n*.6,(a,b)=>spark(X,Y,a*V*.85,b*V*.75-V*.15,{c:GOLD,life:rnd(2.5,1.8),g:105,drag:1.7,slow:1,w:1.3})); return GOLD; },
+  하트(X,Y,V,n){ const c='255,70,90'; for(let i=0;i<n*.75;i++){ const q=i/(n*.75)*6.283, k=rnd(1.03,.97)/16; spark(X,Y,16*Math.sin(q)**3*k*V*.85,-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q))*k*V*.85,{c,life:rnd(1.7,1.35),g:36}); } return c; },
+  토성(X,Y,V,n){ const c=hue(), t=-.38; ball(n*.5,(a,b)=>spark(X,Y,a*V*.5,b*V*.5,{c,life:rnd(1.5,1.1),g:45}));
+    for(let i=0;i<n*.55;i++){ const q=i/(n*.55)*6.283, a=Math.cos(q)*V*1.12, b=Math.sin(q)*V*.3; spark(X,Y,a*Math.cos(t)-b*Math.sin(t),a*Math.sin(t)+b*Math.cos(t),{c:'255,236,200',life:rnd(1.6,1.3),g:45}); } return c; },
+  별(X,Y,V,n){ const c='255,214,110', m=n*.75|0; for(let i=0;i<m;i++){ const u=i/m*10, k=u|0, f=u-k, P=j=>{ const q=j*Math.PI/5-Math.PI/2, R=j%2?.42:1; return [Math.cos(q)*R,Math.sin(q)*R]; }, [a,b]=P(k), [d,e]=P(k+1); spark(X,Y,mix(a,d,f)*V,mix(b,e,f)*V,{c,life:rnd(1.7,1.35),g:36}); } return c; },
+  야자수(X,Y,V,n){ const arms=9; for(let i=0;i<arms;i++){ const q=i/arms*6.283+rnd(.2), v=V*rnd(1.15,.95); for(let j=0;j<n/14;j++) spark(X,Y,Math.cos(q+rnd(.05,-.05))*v*(1-j*.05),Math.sin(q+rnd(.05,-.05))*v*(1-j*.05)-V*.2,{c:'255,150,60',life:rnd(2,1.6),g:150,drag:1.6,slow:j<3,w:2.1}); } return GOLD; },
+  변색(X,Y,V,n){ ball(n,(a,b,i)=>{ const k=i%2?1:.62; spark(X,Y,a*V*k,b*V*k,{c:k<1?'110,225,130':'255,84,66',c2:k<1?'190,110,255':'255,236,200',life:rnd(1.8,1.4)}); }); return '255,84,66'; },
+  회오리(X,Y,V,n){ const c=hue(); for(let i=0;i<n*.8;i++){ const k=(i/(n*.8)*8%1), q=(i/(n*.8)*8|0)/8*6.283+k*1.5; spark(X,Y,Math.cos(q)*V*(.15+k),Math.sin(q)*V*(.15+k),{c:k<.5?'255,236,200':c,life:rnd(1.6,1.2),spin:3.2,g:30}); } return c; },
+  크래커(X,Y,V,n){ for(let i=0;i<14;i++) later.push([clock+i*.047,()=>{ const x=X+rnd(V*.42,-V*.42), y=Y+rnd(V*.36,-V*.36), c=i%2?HOT:GOLD; flash(x,y,V*.16,c,.12); ball(9,(a,b)=>spark(x,y,a*V*.42,b*V*.42,{c,life:rnd(.5,.25),tw:1,drag:3.4})); }]); return HOT; }
+};
+function boom(kind,X,Y,k=1){
+  const w=stage.clientWidth, h=stage.clientHeight, V=Math.min(w*(size.small?.36:.24),h*.29)*2.1*k;
+  const c=KINDS[kind](X,Y,V,size.small?80:115); flash(X,Y,V*.62,c); flash(X,Y,V*.16,HOT,.16);
+}
+function launch(kind,x,y,k){ rockets.push({kind,k,tx:x,ty:y,x0:x+rnd(50,-50),y0:stage.clientHeight*1.02,age:0,ph:rnd(6)}); }
+
+// 글자: 불씨들이 떠올라 모였다가, 글자마다 하나의 폭죽이 되어 터진다
+const FONT='Jua,"Malgun Gothic",sans-serif', WORDS=[['HAPPY',.15,.94,4.13],['NEW',.5,1.31,4.32],['YEAR',.85,1.69,4.51]]; // 떠오름, 모임, 터짐(초)
+document.fonts?.load('80px Jua','HAPPY NEW YEAR').catch(()=>{});
+const glow=document.createElement('canvas'); glow.width=glow.height=48;
+{ const g=glow.getContext('2d'), q=g.createRadialGradient(24,24,0,24,24,24); q.addColorStop(0,'rgba(255,248,226,1)'); q.addColorStop(.16,'rgba(255,226,160,.85)'); q.addColorStop(.42,'rgba(255,164,60,.2)'); q.addColorStop(1,'rgba(255,130,30,0)'); g.fillStyle=q; g.fillRect(0,0,48,48); }
+function layout(){
+  const w=stage.clientWidth, h=stage.clientHeight, H=size.open*1787/1260, floor=(h-H)/2+H*(size.small?.17:.34);
+  const c=document.createElement('canvas'), g=c.getContext('2d',{willReadFrequently:true}); g.font=`100px ${FONT}`;
+  const px=Math.min(w*.94/(g.measureText('NEW YEAR').width/100),size.open*1.9/(g.measureText('NEW YEAR').width/100),(floor-6)/2), wd=t=>{ g.font=`${px}px ${FONT}`; return g.measureText(t).width; };
+  geo={px,limit:floor+H*.04}; glyphs=[];
+  const left=(w-wd('NEW YEAR'))/2, X={HAPPY:(w-wd('HAPPY'))/2,NEW:left,YEAR:left+wd('NEW ')}, D=px*1.3|0;
+  const n=size.small?85:110, gap=px*.055;
+  for(const [word,up,set,bang] of WORDS) [...word].forEach((ch,i)=>{
+    const x=X[word]+wd(word.slice(0,i)), y=floor-(word=='HAPPY'?px*1.12:px*.14), cw=wd(ch);
+    c.width=c.height=D; g.font=`${px}px ${FONT}`; g.fillText(ch,px*.1,px);
+    const d=g.getImageData(0,0,D,D).data, pts=[], mx=x+cw/2, my=y-px*.36, col=HUES[(i*2+word.length)%HUES.length];
+    // 격자가 아니라 무작위로 뿌리되 서로 너무 붙지 않게
+    for(let t=0;t<n*30&&pts.length<n;t++){ const a=rnd(D), b=rnd(D); if(d[((b|0)*D+(a|0))*4+3]<140) continue; if(pts.some(q=>Math.hypot(q[0]-a,q[1]-b)<gap)) continue; pts.push([a,b]); }
+    const G={mx,my,col,bang:bang+i*.035,done:false,p:pts.map(([a,b])=>({tx:x+a-px*.1,ty:y+b-px,x0:mx+rnd(px*.9,-px*.9),y0:geo.limit+rnd(px*1.6,px*.2),up:up+i*.03+rnd(.16),set:set+rnd(.08,-.1),ph:rnd(6.283),x:null,y:0}))};
+    glyphs.push(G);
+  });
+}
+function drawGlyphs(e){
+  for(const G of glyphs){
+    if(G.done) continue;
+    if(e>=G.bang){
+      G.done=true; flash(G.mx,G.my,geo.px*1.1,G.col,.22,.22);
+      G.p.forEach((p,i)=>{ if(p.x==null) return; const q=rnd(6.283), v=geo.px*rnd(2.3,.2); spark(p.x,p.y,(p.x-G.mx)*3.2+Math.cos(q)*v,(p.y-G.my)*3.2+Math.sin(q)*v,{c:i%4?G.col:GOLD,life:rnd(1.5,.8),tw:i%3==0,thin:i%2}); });
+      continue;
+    }
+    for(const p of G.p){
+      if(e<p.up) continue;
+      const k=clamp((e-p.up)/(p.set-p.up)), q=1-Math.pow(1-k,3), sway=Math.sin(k*5+p.ph)*geo.px*.16*(1-k);
+      const x=mix(p.x0,p.tx,q)+sway, y=mix(p.y0,p.ty,q);
+      if(k<1){ if(p.x!=null&&p.y<geo.limit){ cx.strokeStyle=`rgba(${GOLD},.75)`; cx.lineWidth=1.4; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(x,y); cx.stroke(); } }
+      const a=k<1?.3:.17+.1*Math.sin(e*13+p.ph), r=geo.px*(k<1?.07:.1);
+      if(y<geo.limit){ cx.globalAlpha=a; cx.drawImage(glow,x-r,y-r,r*2,r*2); cx.globalAlpha=1; }
+      p.x=x; p.y=y;
+    }
+  }
+  if(glyphs.every(G=>G.done)) glyphs=[];
+}
+function wipe(c,a,w,h){ c.globalCompositeOperation='destination-out'; c.fillStyle=`rgba(0,0,0,${a})`; c.fillRect(0,0,w,h); c.globalCompositeOperation='lighter'; c.lineCap='round'; }
+function line(c,x0,y0,x1,y1,rgb,a,wd){ c.strokeStyle=`rgba(${rgb},${a})`; c.lineWidth=wd; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke(); }
+function physics(dt,w,h){
+  clock+=dt; fadeA+=dt; fadeB+=dt;
+  if(fadeA>.012){ wipe(cx,1-Math.exp(-7.5*fadeA),w,h); fadeA=0; }
+  if(fadeB>.05){ wipe(sx,1-Math.exp(-2.6*fadeB),w,h); fadeB=0; }
+  later=later.filter(q=>{ if(q[0]>clock) return true; q[1](); return false; });
+  rockets=rockets.filter(p=>{ // 꼬리 불빛을 끌며 올라가다 꼭대기에서 느려진다
+    p.age+=dt; const k=clamp(p.age/.55), e=1-(1-k)*(1-k), x=mix(p.x0,p.tx,e)+Math.sin(k*14+p.ph)*2.5*(1-k), y=mix(p.y0,p.ty,e);
+    if(p.x!=null&&p.y<geo.limit){ line(cx,p.x,p.y,x,y,HOT,.95,2.4); line(sx,p.x,p.y,x,y,GOLD,.5,2); if(Math.random()<.6) spark(x,y,rnd(16,-16),rnd(50,10),{life:rnd(.5,.2),w:1,thin:1}); }
+    p.x=x; p.y=y; if(k==1) boom(p.kind,x,y,p.k); return k<1;
+  });
+  sparks=sparks.filter(p=>(p.age+=dt)<p.life);
+  for(const p of sparks){
+    const k=p.age/p.life;
+    if(p.flash){ const f=(1-k)*(1-k)*p.flash, g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); g.addColorStop(0,`rgba(${HOT},${.5*f})`); g.addColorStop(.25,`rgba(${p.c},${.18*f})`); g.addColorStop(1,`rgba(${p.c},0)`); cx.fillStyle=g; cx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2); continue; }
+    const m=Math.exp(-p.drag*dt), X=p.x, Y=p.y; p.vx*=m; p.vy=p.vy*m+p.g*dt;
+    if(p.spin){ const q=p.spin*dt*(1-k), a=Math.cos(q), b=Math.sin(q), v=p.vx; p.vx=v*a-p.vy*b; p.vy=v*b+p.vy*a; }
+    p.x+=p.vx*dt; p.y+=p.vy*dt;
+    let a=Math.pow(1-k,1.2); if(p.tw&&k>.4) a*=Math.random()<.5?.12:1.4;
+    const c=k<.14?HOT:p.c2&&k>.45?p.c2:p.c; a=Math.min(1,a);
+    if(!p.thin&&k<.6&&pace<.038) line(cx,X,Y,p.x,p.y,p.c2&&k>.45?p.c2:p.c,a*.3,p.w*3);
+    line(cx,X,Y,p.x,p.y,c,a,p.w); if(p.slow) line(sx,X,Y,p.x,p.y,p.c,a*.6,p.w);
+  }
+}
+function frame(now){
+  const dt=Math.min(.05,Math.max(0,now-last)/1000); last=now; pace=mix(pace,dt,.08); // 느린 기기에서는 번짐을 생략한다
+  if(show){
+    const e=now-show.start, k=clamp(e/650), up=1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2), down=clamp((now-show.fold)/450);
+    pose(Math.max(0,up)*(1-down*down),clamp(e/400)*(1-down));
+    while(show.plan.length&&e/1000>show.plan[0][0]-.55){ const [,kind,x,y,k]=show.plan.shift(); if(now<show.fold-300) launch(kind,x*stage.clientWidth,y*stage.clientHeight,k); }
+    if(down==1){ show=null; label(); }
+  }
+  const D=Math.min(1.5,devicePixelRatio||1), w=stage.clientWidth, h=stage.clientHeight;
+  if(sky.width!=(w*D|0)||sky.height!=(h*D|0)) { sky.width=w*D; sky.height=h*D; slow.width=w; slow.height=h; }
+  cx.setTransform(D,0,0,D,0,0); sx.setTransform(1,0,0,1,0,0); physics(dt,w,h); drawGlyphs((now-geo.t0)/1000);
+  if(show||sparks.length||rockets.length||glyphs.length||later.length) showRaf=requestAnimationFrame(frame);
+  else { showRaf=0; for(const c of [cx,sx]){ c.globalCompositeOperation='source-over'; c.clearRect(0,0,w,h); } }
+}
+function startShow(){
+  const now=performance.now(); 
+  // [터질 시각(초, 노래 박자), 종류, 가로, 세로, 크기] 발사는 0.55초 먼저
+  const S=size.small, L=S?.24:.14, R=S?.76:.86, Y=S?.13:.24;
+  show={start:now,fold:now+SHOW-450,plan:[
+    [.56,'국화',.5,S?.1:.2,1.1],[.94,'다색국화',L,Y,1],[1.31,'하트',R,Y,1],[1.69,'토성',L,Y+.05,1],[1.88,'버드나무',R-.04,Y-.06,1.1],
+    [2.25,'별',L+.02,Y,1],[2.63,'야자수',R,Y,1],[3,'변색',L,Y-.02,1],[3.38,'크래커',R-.02,Y+.03,1.2],[3.56,'회오리',.5,S?.08:.12,.9],
+    [4.68,'버드나무',.5,S?.14:.2,1.35],[4.88,'국화',L,Y,1],[4.88,'다색국화',R,Y,1]]};
+  rockets=[]; later=[]; layout(); geo.t0=now; play(); label(); last=now; if(!showRaf) showRaf=requestAnimationFrame(frame);
+}
+function endShow(){ // 중간에 누르면 바로 접힌다
+  waiting=false; hush();
+  const n=performance.now(); if(show){ show.fold=Math.min(show.fold,n); const e=(n-geo.t0)/1000; for(const G of glyphs) G.bang=Math.min(G.bang,e); }
+  rockets=[]; later=[];
+}
+
+/* 노래: 카드를 누른 순간 소리를 준비하고 팝업과 함께 재생한다 */
+let ac=null, vol=null, song=null, src=null, mute=false, waiting=false;
+const file=fetch('song.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+function wake(){
+  if(!ac){ try{ ac=new AudioContext(); vol=ac.createGain(); vol.connect(ac.destination); file.then(d=>d&&ac.decodeAudioData(d)).then(d=>song=d).catch(()=>{}); }catch{ return; } }
+  ac.resume().catch(()=>{});
+}
+function play(){ if(!song) return; hush(); vol.gain.cancelScheduledValues(0); vol.gain.value=mute?0:.8; src=ac.createBufferSource(); src.buffer=song; src.connect(vol); src.start(); }
+function hush(){ if(!src) return; const n=ac.currentTime; vol.gain.setTargetAtTime(0,n,.08); try{ src.stop(n+.4); }catch{} src=null; }
+$('sound').onclick=()=>{ mute=!mute; $('sound').textContent=mute?'소리 켜기':'소리 끄기'; $('sound').setAttribute('aria-pressed',mute); if(vol&&src) vol.gain.value=mute?0:.8; };
+
+function label(){
+  document.body.classList.toggle('show',!!show);
+  if(show&&show.fold>performance.now()){ $('next').textContent='내용 보기'; $('prev').hidden=true; $('hint').textContent='2027년에도 잘 부탁해요!'; return; }
+  $('next').textContent=['카드 펼치기','덮고 뒷면 보기','처음부터 다시'][step];
+  $('prev').hidden=!step;
+  $('hint').textContent=step==0?'카드를 눌러 펼쳐 보세요':step==2?'새해 복 많이 받으세요!':
+    !size.small?'한 번 더 누르면 뒷면이 나와요':side?'다시 누르면 작아져요':'보고 싶은 면을 누르면 커져요';
+}
+function run(){
+  cancelAnimationFrame(raf); label();
+  const t0=t, z0=z, z1=side?1:0, to=goal, dt=Math.abs(to-t0), ms=still.matches?0:Math.max(dt*1500,z0!=z1?450:0), start=performance.now();
+  const tick=now=>{
+    const k=ms?clamp((now-start)/ms):1;
+    t=k<1?mix(t0,to,k):to; if(waiting&&t>=goal-.22){ waiting=false; startShow(); }
+    z=mix(z0,z1,ease(ms?clamp((now-start)/450):1)); draw();
+    if(k<1) raf=requestAnimationFrame(tick);
+  };
+  raf=requestAnimationFrame(tick);
+}
+function go(d){ endShow(); side=0; goal+=d; step=goal%3; if(d>0&&step==1&&!still.matches){ waiting=true; wake(); } run(); }
+const next=()=>{ if(show){ endShow(); label(); } else go(1); }, prev=()=>step&&go(-1);
+$('next').onclick=next; $('prev').onclick=prev;
+stage.onclick=e=>{
+  if(step==1&&size.small&&!show&&!waiting){
+    if(side) side=0; else zs=side=e.clientX<innerWidth/2?-1:1;
+    run();
+  } else next();
+};
+addEventListener('keydown',e=>{ if(e.key=='ArrowRight'&&step<2) next(); if(e.key=='ArrowLeft') prev(); if(e.key=='Escape'&&side){side=0;run();} });
+const ro=new ResizeObserver(measure); ro.observe(stage);
+measure();
+}
+</script>
+</body>
+</html>
